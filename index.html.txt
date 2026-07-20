@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SN_PAY | Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* ── Монохромная палитра под ч/б аватарку ── */
+      --bg:#0a0a0c;
+      --card-bg:#121215;
+      --primary:#69676e;
+      --accent:#dcdce2;          /* серебро */
+      --accent-dim:#9a9aa4;
+      --accent-glow:rgba(220,220,230,0.35);
+      --text:#e2e2e6;
+      --text-muted:#8a8a92;
+      --border:rgba(255,255,255,0.08);
+      --transition:0.35s cubic-bezier(0.4,0,0.2,1);
+      --radius:26px;
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box}
+
+    body{
+      background: var(--bg);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'Inter',system-ui,-apple-system,sans-serif;
+      color:var(--text);
+      padding:20px;
+      overflow:hidden;
+      -webkit-font-smoothing:antialiased;
+      position:relative;
+    }
+
+    /* ── Мягкие дымчатые пятна на фоне ── */
+    body::before{
+      content:"";
+      position:fixed;
+      inset:-30%;
+      background:
+        conic-gradient(from 180deg,
+          rgba(255,255,255,0.00),
+          rgba(220,220,230,0.14),
+          rgba(105,103,110,0.20),
+          rgba(255,255,255,0.00)
+        );
+      filter: blur(60px);
+      opacity:0.5;
+      animation: spin 16s linear infinite;
+      pointer-events:none;
+      z-index:0;
+    }
+    body::after{
+      content:"";
+      position:fixed;
+      inset:-40%;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(220,220,230,0.08) 0%, transparent 55%),
+        radial-gradient(circle at 80% 70%, rgba(105,103,110,0.14) 0%, transparent 60%);
+      animation: drift 10s ease-in-out infinite;
+      pointer-events:none;
+      z-index:0;
+    }
+    @keyframes spin{ from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes drift{ 0%,100%{transform:translate3d(0,0,0)} 50%{transform:translate3d(4%,-3%,0)} }
+
+    /* ════════════════════════════════════════════
+       ✨ СПОТЛАЙТ ЗА МЫШКОЙ + точечная сетка
+       ════════════════════════════════════════════ */
+    .spotlight{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      background: radial-gradient(520px circle at var(--sx,50%) var(--sy,50%),
+        rgba(255,255,255,0.075),
+        rgba(220,220,230,0.03) 45%,
+        transparent 70%);
+    }
+    /* Сетка из точек, проявляющаяся только возле курсора */
+    .spotlight-grid{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.30) 1px, transparent 1.5px);
+      background-size: 26px 26px;
+      -webkit-mask-image: radial-gradient(300px circle at var(--sx,50%) var(--sy,50%),
+        rgba(0,0,0,0.55), transparent 70%);
+      mask-image: radial-gradient(300px circle at var(--sx,50%) var(--sy,50%),
+        rgba(0,0,0,0.55), transparent 70%);
+    }
+
+    /* ── Scanlines ── */
+    .scanlines{
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      opacity:0.10;
+      background: repeating-linear-gradient(to bottom,
+        rgba(255,255,255,0.10), rgba(255,255,255,0.10) 1px,
+        transparent 1px, transparent 4px);
+      animation: scan 6s linear infinite;
+      mix-blend-mode: overlay;
+    }
+    @keyframes scan{ from{background-position:0 0} to{background-position:0 120px} }
+
+    /* ── Particles ── */
+    .particles{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+    .particle{
+      position:absolute;
+      background:#e8e8ee;
+      border-radius:50%;
+      opacity:0;
+      animation: floatUp 7s infinite ease-in;
+    }
+    @keyframes floatUp{
+      0%{ transform:translateY(105vh) scale(0); opacity:0; }
+      10%{ opacity:0.5; }
+      45%{ opacity:0.15; }
+      100%{ transform:translateY(-10vh) scale(1.2); opacity:0; }
+    }
+
+    /* ── Card ── */
+    .card-wrapper{ position:relative; z-index:1; width:100%; max-width:520px; }
+    .card{
+      background: rgba(18,18,21,0.78);
+      border:1px solid rgba(255,255,255,0.10);
+      border-radius:var(--radius);
+      padding:36px 28px 28px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow:
+        0 12px 60px rgba(0,0,0,0.6),
+        0 0 0 1px rgba(255,255,255,0.03) inset,
+        0 0 90px -25px var(--accent-glow);
+      animation: cardEntry 0.7s ease-out;
+      transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .card:hover{
+      border-color: rgba(220,220,230,0.30);
+      box-shadow:
+        0 18px 75px rgba(0,0,0,0.7),
+        0 0 0 1px rgba(255,255,255,0.05) inset,
+        0 0 120px -20px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+    @keyframes cardEntry{
+      from{ opacity:0; transform:translateY(24px) scale(0.98); }
+      to{ opacity:1; transform:translateY(0) scale(1); }
+    }
+
+    /* ── Language toggle ── */
+    .lang-toggle-row{ display:flex; justify-content:flex-end; margin-bottom:10px; }
+    .lang-toggle{
+      display:flex;
+      background: rgba(10,10,12,0.7);
+      border-radius:30px;
+      padding:4px;
+      gap:2px;
+      border:1px solid var(--border);
+      cursor:pointer;
+      user-select:none;
+      transition: border-color var(--transition);
+    }
+    .lang-toggle:hover{ border-color: rgba(220,220,230,0.4); }
+    .lang-option{
+      padding:7px 16px;
+      border-radius:26px;
+      font-size:0.7rem;
+      font-weight:800;
+      letter-spacing:0.4px;
+      text-transform:uppercase;
+      color:var(--text-muted);
+      transition:all var(--transition);
+    }
+    .lang-option.active{
+      background: linear-gradient(135deg, #e8e8ee, #8a8a92);
+      color:#0c0c0e;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    /* ── Avatar ── */
+    .avatar-section{ display:flex; justify-content:center; margin-bottom:18px; }
+    .avatar-ring{
+      width:118px; height:118px;
+      border-radius:50%;
+      padding:5px;
+      background: conic-gradient(from 180deg, #e8e8ee, var(--primary), #3a3a40, #e8e8ee);
+      box-shadow: 0 0 38px var(--accent-glow);
+      animation: ringSpin 7s linear infinite;
+      transition: box-shadow var(--transition);
+    }
+    @keyframes ringSpin{ to{ transform:rotate(360deg); } }
+    .card:hover .avatar-ring{ box-shadow: 0 0 55px rgba(220,220,230,0.5); }
+    .avatar-inner{
+      width:100%; height:100%;
+      border-radius:50%;
+      background:#141418;
+      border:3px solid rgba(255,255,255,0.06);
+      overflow:hidden;
+    }
+    /* Сама аватарка. grayscale(1) гарантирует ч/б стиль даже для цветного фото */
+    .avatar-img{
+      width:100%; height:100%;
+      object-fit:cover;
+      display:block;
+      filter: grayscale(1) contrast(1.05);
+      transition: filter var(--transition), transform var(--transition);
+    }
+    .card:hover .avatar-img{
+      filter: grayscale(1) contrast(1.1) brightness(1.08);
+      transform: scale(1.05);
+    }
+
+    /* ── Glitch title (монохром) ── */
+    .glitch-wrapper{ text-align:center; margin-bottom:6px; }
+    .glitch{
+      font-size:1.95rem;
+      font-weight:900;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      position:relative;
+      display:inline-block;
+      color:#fff;
+      text-shadow: 0 0 10px rgba(255,255,255,0.3);
+    }
+    .glitch::before,
+    .glitch::after{
+      content:attr(data-text);
+      position:absolute;
+      left:0; top:0;
+      width:100%; height:100%;
+      opacity:0.85;
+    }
+    .glitch::before{
+      color:#ffffff;
+      z-index:-1;
+      animation: glitchA 2.2s infinite ease-in-out alternate-reverse;
+      clip-path: polygon(0 0,100% 0,100% 38%,0 42%);
+    }
+    .glitch::after{
+      color:#7a7a84;
+      z-index:-2;
+      animation: glitchB 2.6s infinite ease-in-out alternate-reverse;
+      clip-path: polygon(0 58%,100% 52%,100% 100%,0 100%);
+    }
+    @keyframes glitchA{
+      0%,100%{transform:translate(0,0)} 20%{transform:translate(-3px,2px)}
+      40%{transform:translate(3px,-1px)} 60%{transform:translate(-2px,-2px)} 80%{transform:translate(2px,3px)}
+    }
+    @keyframes glitchB{
+      0%,100%{transform:translate(0,0)} 20%{transform:translate(3px,-2px)}
+      40%{transform:translate(-3px,3px)} 60%{transform:translate(2px,-3px)} 80%{transform:translate(-2px,2px)}
+    }
+
+    .subtitle{
+      text-align:center;
+      color:var(--text-muted);
+      font-size:0.88rem;
+      letter-spacing:0.35px;
+      margin-bottom:18px;
+    }
+
+    .divider{
+      border:none; height:1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.10), rgba(220,220,230,0.6), rgba(255,255,255,0.10), transparent);
+      margin:0 0 18px;
+    }
+
+    /* ── Info cards ── */
+    .info-grid{ display:grid; grid-template-columns:1fr; gap:14px; margin-bottom:22px; }
+    .info-card{
+      background: rgba(15,15,18,0.7);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:18px;
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+    .info-card::after{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(220,220,230,0.28), transparent 55%);
+      opacity:0;
+      transition: opacity 0.35s;
+      pointer-events:none;
+    }
+    .info-card:hover{
+      transform: translateY(-3px);
+      border-color: rgba(220,220,230,0.30);
+      box-shadow: 0 10px 35px rgba(220,220,230,0.08);
+    }
+    .info-card:hover::after{ opacity:0.9; }
+
+    .info-top{ display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+    .info-icon{
+      width:38px; height:38px;
+      border-radius:12px;
+      background: linear-gradient(135deg, var(--primary), #3a3a40);
+      border:1px solid rgba(255,255,255,0.08);
+      display:flex; align-items:center; justify-content:center;
+      box-shadow: 0 0 20px rgba(220,220,230,0.12);
+      flex-shrink:0;
+    }
+    .info-label{
+      font-size:0.75rem;
+      font-weight:900;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      color:var(--accent);
+    }
+    .info-value{ font-weight:650; font-size:0.95rem; }
+
+    .chip-list{ display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin-top:4px; }
+    .chip{
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.10);
+      background: rgba(10,10,12,0.4);
+      color:var(--text-muted);
+      font-weight:700;
+      font-size:0.78rem;
+      transition:all var(--transition);
+    }
+    .info-card:hover .chip{ border-color:rgba(220,220,230,0.25); color:#f0f0f4; }
+    .chip:hover{ transform:translateY(-2px); box-shadow:0 10px 30px rgba(220,220,230,0.10); }
+
+    .edu-list{ list-style:none; margin-top:4px; display:flex; flex-direction:column; gap:8px; }
+    .edu-item{
+      border:1px solid rgba(255,255,255,0.08);
+      background: rgba(10,10,12,0.4);
+      border-radius:14px;
+      padding:10px 12px;
+      color:var(--text-muted);
+      font-weight:650;
+    }
+    .edu-item strong{ color:var(--text); }
+
+    /* ── Social buttons ── */
+    .social-row{ display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+    .social-btn{
+      flex:1; min-width:120px;
+      padding:12px 14px;
+      border-radius:14px;
+      background: rgba(15,15,18,0.6);
+      border:1px solid rgba(255,255,255,0.08);
+      color:var(--text);
+      font-weight:850;
+      font-size:0.88rem;
+      cursor:pointer;
+      transition:all var(--transition);
+      position:relative;
+      overflow:hidden;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+    .social-btn::before{
+      content:"";
+      position:absolute; inset:0;
+      background: radial-gradient(circle at center, rgba(220,220,230,0.4), transparent 72%);
+      opacity:0;
+      transition:opacity 0.45s;
+      z-index:0;
+    }
+    .social-btn > *{ position:relative; z-index:1; }
+    .social-btn:hover{
+      border-color: rgba(220,220,230,0.35);
+      box-shadow: 0 10px 35px rgba(220,220,230,0.12);
+      transform: translateY(-4px);
+      color:#fff;
+    }
+    .social-btn:hover::before{ opacity:0.3; }
+    .social-btn:active{ transform:translateY(-1px) scale(0.99); }
+
+    .footer-note{
+      text-align:center;
+      margin-top:16px;
+      font-size:0.75rem;
+      color:var(--text-muted);
+      opacity:0.6;
+      letter-spacing:0.6px;
+    }
+
+    @media (max-width:480px){
+      .card{ padding:30px 16px 22px; border-radius:22px; }
+      .glitch{ font-size:1.6rem; }
+      .avatar-ring{ width:92px; height:92px; }
+      .social-btn{ min-width:90px; font-size:0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Слои фона -->
+  <div class="spotlight" id="spotlight"></div>
+  <div class="spotlight-grid" id="spotlightGrid"></div>
+  <div class="particles" id="particles"></div>
+  <div class="scanlines"></div>
+
+  <div class="card-wrapper">
+    <div class="card">
+
+      <!-- Language Toggle -->
+      <div class="lang-toggle-row">
+        <div class="lang-toggle" id="langToggle">
+          <span class="lang-option active" data-lang="ru">RU</span>
+          <span class="lang-option" data-lang="en">EN</span>
+        </div>
+      </div>
+
+      <!-- ═══ АВАТАРКА ═══
+           Файл avatar.jpg должен лежать рядом с index.html -->
+      <div class="avatar-section">
+        <div class="avatar-ring">
+          <div class="avatar-inner">
+            <img src="avatar.jpg" class="avatar-img" alt="Avatar">
+          </div>
+        </div>
+      </div>
+
+      <!-- Glitch title -->
+      <div class="glitch-wrapper">
+        <span class="glitch" data-text="SN_PAY" id="glitchTitle">SN_PAY</span>
+      </div>
+      <p class="subtitle" id="subtitleText">Legal & Coding</p>
+
+      <hr class="divider"/>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-top">
+            <div class="info-icon">⏳</div>
+            <div class="info-label" id="ageLabel">Возраст</div>
+          </div>
+          <div class="info-value" id="ageValue">—</div>
+        </div>
+
+        <div class="info-card">
+          <div class="info-top">
+            <div class="info-icon">✨</div>
+            <div class="info-label" id="hobbiesLabel">Увлечения</div>
+          </div>
+          <ul class="chip-list" id="hobbiesList"></ul>
+        </div>
+
+        <div class="info-card">
+          <div class="info-top">
+            <div class="info-icon">🎓</div>
+            <div class="info-label" id="educationLabel">Образование</div>
+          </div>
+          <ul class="edu-list" id="educationList"></ul>
+        </div>
+      </div>
+
+      <div class="social-row">
+        <a href="https://discord.gg/e2vQc3c7WJ" target="_blank" class="social-btn"><span>💬</span> Discord</a>
+        <a href="https://t.me/sn_pay" target="_blank" class="social-btn"><span>✈️</span> Telegram</a>
+        <a href="https://guns.lol/sn_pay" target="_blank" class="social-btn"><span>🔗</span> <span id="btnPortfolioText">Guns.Lol</span></a>
+      </div>
+
+      <p class="footer-note" id="footerNote">✦ открыт для сотрудничества ✦</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      /* ═══ Переводы ═══ */
+      const translations = {
+        ru: {
+          glitchTitle: "SN_PAY",
+          subtitle: "Legal & Coding",
+          ageLabel: "Возраст", ageValue: "17 лет",
+          hobbiesLabel: "Увлечения", hobbies: ["Кодинг", "Юрист"],
+          educationLabel: "Образование",
+          education: [
+            { t: "Саморазвитие", d: "Изучение права и IT технологий" },
+            { t: "Навыки", d: "Работа с кодом, юридические исследования" },
+          ],
+          btnPortfolio: "Guns.Lol",
+          footerNote: "✦ открыт для сотрудничества ✦"
+        },
+        en: {
+          glitchTitle: "SN_PAY",
+          subtitle: "Legal & Coding",
+          ageLabel: "Age", ageValue: "17 Years",
+          hobbiesLabel: "Hobbies", hobbies: ["Coding", "Lawyer"],
+          educationLabel: "Education",
+          education: [
+            { t: "Self-dev", d: "Studying law & IT technologies" },
+            { t: "Skills", d: "Coding, Legal Research" },
+          ],
+          btnPortfolio: "Profile",
+          footerNote: "✦ open for collaborations ✦"
+        }
+      };
+
+      let currentLang = "ru";
+      const langOptions = document.querySelectorAll(".lang-option");
+      const $ = id => document.getElementById(id);
+
+      function applyLang(lang) {
+        currentLang = lang;
+        const t = translations[lang];
+
+        $("glitchTitle").textContent = t.glitchTitle;
+        $("glitchTitle").setAttribute("data-text", t.glitchTitle);
+        $("subtitleText").textContent = t.subtitle;
+        $("ageLabel").textContent = t.ageLabel;
+        $("ageValue").textContent = t.ageValue;
+        $("hobbiesLabel").textContent = t.hobbiesLabel;
+
+        $("hobbiesList").innerHTML = "";
+        t.hobbies.forEach(h => {
+          const li = document.createElement("li");
+          li.className = "chip";
+          li.textContent = h;
+          $("hobbiesList").appendChild(li);
+        });
+
+        $("educationLabel").textContent = t.educationLabel;
+        $("educationList").innerHTML = "";
+        t.education.forEach(item => {
+          const li = document.createElement("li");
+          li.className = "edu-item";
+          li.innerHTML = `<strong>${item.t}</strong><div style="height:6px"></div>${item.d}`;
+          $("educationList").appendChild(li);
+        });
+
+        $("btnPortfolioText").textContent = t.btnPortfolio;
+        $("footerNote").textContent = t.footerNote;
+        langOptions.forEach(o => o.classList.toggle("active", o.dataset.lang === lang));
+      }
+
+      langOptions.forEach(opt => {
+        opt.addEventListener("click", () => {
+          if (opt.dataset.lang !== currentLang) applyLang(opt.dataset.lang);
+        });
+      });
+
+      /* ═══ ✨ Плавный спотлайт за мышкой (lerp) ═══ */
+      const spotlight = $("spotlight");
+      const grid = $("spotlightGrid");
+      let targetX = innerWidth / 2, targetY = innerHeight / 2;
+      let curX = targetX, curY = targetY;
+
+      addEventListener("mousemove", e => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+      });
+
+      (function spotlightLoop() {
+        // Плавное догоняние курсора — чем меньше 0.08, тем "ленивее" свет
+        curX += (targetX - curX) * 0.08;
+        curY += (targetY - curY) * 0.08;
+        spotlight.style.setProperty("--sx", curX + "px");
+        spotlight.style.setProperty("--sy", curY + "px");
+        grid.style.setProperty("--sx", curX + "px");
+        grid.style.setProperty("--sy", curY + "px");
+        requestAnimationFrame(spotlightLoop);
+      })();
+
+      /* ═══ Свечение внутри info-карточек ═══ */
+      document.querySelectorAll(".info-card").forEach(card => {
+        card.addEventListener("mousemove", e => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
+          card.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.setProperty("--mx", "50%");
+          card.style.setProperty("--my", "50%");
+        });
+      });
+
+      /* ═══ Частицы ═══ */
+      const pc = $("particles");
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement("div");
+        p.classList.add("particle");
+        const size = Math.random() * 3 + 1.6;
+        p.style.width = size + "px";
+        p.style.height = size + "px";
+        p.style.left = Math.random() * 100 + "%";
+        p.style.animationDelay = (Math.random() * 7) + "s";
+        p.style.animationDuration = (Math.random() * 5 + 5) + "s";
+        pc.appendChild(p);
+      }
+
+      applyLang("ru");
+    })();
+  </script>
+</body>
+</html>
